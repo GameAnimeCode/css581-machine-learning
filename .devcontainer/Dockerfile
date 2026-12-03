@@ -1,4 +1,4 @@
-FROM registry.fedoraproject.org/fedora:44
+FROM registry.fedoraproject.org/fedora:45
 
 # Create a non-root user matching the default host UID (1000)
 # This provides VS Code a valid home directory (/home/vscode) to install its server
@@ -10,12 +10,17 @@ RUN dnf config-manager addrepo --from-repofile https://cli.github.com/packages/r
   dnf update -y && \
   dnf install -y \
   gh \
+  sudo openssl3-libs \
   python3 python3-pip \
   nodejs24 npm \
   docker podman podman-compose \
   wget gnupg curl git \
   zsh tmux vim powerline powerline-fonts tmux-powerline vim-powerline && \
   dnf clean all
+
+# Passwordless sudo for the vscode user, for quick ad-hoc changes to the container.
+RUN echo 'vscode ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/vscode && \
+  chmod 0440 /etc/sudoers.d/vscode
 
 # Use a global npm prefix owned by the vscode user.
 USER vscode
