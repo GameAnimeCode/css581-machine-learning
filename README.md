@@ -30,6 +30,7 @@ Each assignment is a folder with Python code and a writeup. Writeups are Markdow
 │   ├── setup-python.sh       # create .venv and install requirements
 │   ├── new-assignment.sh     # create an assignment from the templates
 │   └── build-writeup.sh      # render writeups to PDF
+├── pyrightconfig.json    # editor import paths (updated by new-assignment.sh)
 ├── requirements.txt      # Python dependencies
 └── .devcontainer/        # development container
 ```
@@ -76,7 +77,7 @@ The build script reads this file and injects the values into the PDF header. If 
 scripts/new-assignment.sh a1-linear-regression
 ```
 
-This creates `assignments/a1-linear-regression/` with `writeup.qmd`, `preamble.tex`, and `src/main.py`, and refreshes the [Assignments](#assignments) list above from the folders in `assignments/`. The script refuses to overwrite an existing folder.
+This creates `assignments/a1-linear-regression/` with `writeup.qmd`, `preamble.tex`, and `src/main.py`, and refreshes the [Assignments](#assignments) list above from the folders in `assignments/`. It also adds each assignment's `src/` to `pyrightconfig.json`, so the editor resolves imports between files in the same `src/` folder. The script refuses to overwrite an existing folder.
 
 ### Write the code
 
