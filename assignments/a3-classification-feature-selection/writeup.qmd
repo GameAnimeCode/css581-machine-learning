@@ -176,7 +176,10 @@ Submit the Python file and console output for both checks.
 
 **Answer:**
 
-> TODO
+> ```
+> all 13 features: (0.8660, 0.8171)  expected (0.8660, 0.8171)
+> features [1, 3, 5] (one-based): (0.7280, 0.7143)  expected (0.7280, 0.7143)
+> ```
 
 ### Part 2: Random Wrapper Search (20 points)
 
