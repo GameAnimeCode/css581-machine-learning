@@ -42,7 +42,15 @@ Outline the main idea and major steps of decision-tree classification.
 
 **Answer:**
 
-> TODO
+> The main idea is that each node asks a yes/no question about a single feature, each branch is one answer, and each leaf outputs a class prediction: the majority label of the training points that reach it.
+>
+> Steps:
+>
+> 1. Start with all of the training data at the root node.
+> 2. Test every feature and every candidate threshold to find splits.
+> 3. Score how much each split reduces the impurity, using Gini or entropy.
+> 4. Keep the split with the highest score, divide the data into left and right children, and repeat the process for each child.
+> 5. Stop splitting when a node is pure or a stopping rule such as max depth or min samples per leaf is met.
 
 ### 2. k-Nearest-Neighbor Classification
 
@@ -50,7 +58,19 @@ What is the basic idea of $k$-nearest-neighbor classification? Explain how dista
 
 **Answer:**
 
-> TODO
+> $k$-NN assumes that points close together in feature space tend to share a label. It will find the $k$ closest training points and predict the majority label.
+>
+> The distance between two points $x$ and $z$ with $n$ features is usually the $\ell_p$ distance, which is a valid metric for $p \ge 1$:
+>
+> $$\lVert x - z \rVert_p = \left( \sum_{i=1}^{n} \lvert x_i - z_i \rvert^p \right)^{1/p}$$
+>
+> Setting $p = 1$, $2$, and $\infty$ gives the three most common distances:
+>
+> 1. Manhattan ($\ell_1$): $\lVert x - z \rVert_1 = \sum_{i=1}^{n} \lvert x_i - z_i \rvert$
+> 2. Euclidean ($\ell_2$): $\lVert x - z \rVert_2 = \sqrt{\sum_{i=1}^{n} (x_i - z_i)^2}$
+> 3. Chebyshev ($\ell_\infty$): $\lVert x - z \rVert_\infty = \max_i \lvert x_i - z_i \rvert$
+>
+> Features should be scaled first, or the feature with the largest range will dominate the distance.
 
 ### 3. Support Vector Machines
 
@@ -58,7 +78,9 @@ Briefly discuss Support Vector Machines. How can an SVM solve a problem whose de
 
 **Answer:**
 
-> TODO
+> An SVM will attempt to separate two classes with the boundary that leaves the widest possible gap between them. The points closest to the boundary, called support vectors, decide where the boundary goes. A soft-margin SVM is designed to let as few points as possible fall inside the gap or on the wrong side, so one stray point cannot ruin the whole boundary.
+>
+> When there is not a straight boundary which can separate the classes, the SVM adds new features built from the old ones until a straight boundary is found. For example, points inside a circle cannot be split from points outside it with a line, but adding the feature $x_1^2 + x_2^2$ (the squared distance from the center) allows a single cutoff to separate them. The kernel trick can obtain the same result without needing to build the new features by using a kernel function, such as the polynomial kernel $(1 + x^T z)^p$.
 
 ## Task II: Naive Bayes Classification by Hand (14 points)
 
