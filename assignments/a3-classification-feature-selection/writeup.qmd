@@ -18,7 +18,7 @@ format:
 % Name, last name, ID, and email are NOT set here. scripts/build-writeup.sh
 % injects them at build time from .local/student.env, so they stay out of git.
 \newcommand{\courseName}{CSS 581: Machine Learning}
-\newcommand{\dueDate}{Month DD, YYYY}
+\newcommand{\dueDate}{December 4, 2026}
 \newcommand{\asgTitle}{Assignment 3: Classification, Feature Selection, and Model Comparison}
 \newcommand{\codeRepo}{\url{https://github.com/GameAnimeCode/css581-machine-learning}}
 
