@@ -1,43 +1,84 @@
 """
 Task II: categorical Naive Bayes on the laptop data.
 
-Row 1 of the test set is worked by hand in the notes (figures/task-2-1.png). This
-script computes the same quantities for all ten test rows so the report table can
-be filled in and checked against the hand calculation.
+For each test row this prints the prior, every conditional-probability factor,
+both unnormalized class scores, and the predicted class. It then prints
+accuracy, precision, and recall with YES as the positive class.
 """
-
-from fractions import Fraction
 
 from common import load_laptops
 
 FEATURES = ["Manufacturer", "RAM", "CAPACITY", "WARRANTY", "BATTERY", "COST"]
-LABEL = "BUY"
-CLASSES = ["YES", "NO"]
 
 
-def priors(train: list[dict[str, str]]) -> dict[str, Fraction]:
-    """P(y) for each class, e.g. P(YES) = 29/50."""
-    raise NotImplementedError  # TODO
+def rows_with(rows, column, value):
+    """Return the rows where the column equals the value."""
+    matches = []
+    for row in rows:
+        if row[column] == value:
+            matches.append(row)
+    return matches
 
 
-def likelihood(
-    train: list[dict[str, str]], feature: str, value: str, cls: str
-) -> Fraction:
-    """P(feature = value | y = cls) as count/total, no smoothing."""
-    raise NotImplementedError  # TODO
+def class_score(test_row, class_rows, total_rows, label):
+    """Print and return P(label) times P(feature value | label) for each feature."""
+    prior_text = f"{len(class_rows)}/{total_rows}"
+    score = len(class_rows) / total_rows
+
+    factor_texts = []
+    for feature in FEATURES:
+        count = len(rows_with(class_rows, feature, test_row[feature]))
+        factor_texts.append(f"{count}/{len(class_rows)}")
+        score = score * count / len(class_rows)
+
+    print(f"  {label:<3}  prior {prior_text}  factors {', '.join(factor_texts)}")
+    print(f"       score = {score:.3e}")
+    return score
 
 
-def class_score(train: list[dict[str, str]], row: dict[str, str], cls: str):
-    """Unnormalized score P(y) * prod_j P(x_j | y); also return the factors."""
-    raise NotImplementedError  # TODO
-
-
-def main() -> None:
+def main():
     train, test = load_laptops()
-    print(f"Task II: {len(train)} training rows, {len(test)} test rows")
-    # TODO: for each test row print the prior, every factor, both class scores,
-    # and the predicted class; then accuracy, precision, and recall with YES as
-    # the positive class.
+    yes_rows = rows_with(train, "BUY", "YES")
+    no_rows = rows_with(train, "BUY", "NO")
+
+    print(f"P(YES) = {len(yes_rows)}/{len(train)}")
+    print(f"P(NO)  = {len(no_rows)}/{len(train)}")
+    print("Factor order: " + ", ".join(FEATURES))
+
+    actual_labels = []
+    predicted_labels = []
+    for number, row in enumerate(test, start=1):
+        values = ", ".join(row[feature] for feature in FEATURES)
+        print(f"\nRow {number}: {values}")
+
+        yes_score = class_score(row, yes_rows, len(train), "YES")
+        no_score = class_score(row, no_rows, len(train), "NO")
+
+        if yes_score > no_score:
+            prediction = "YES"
+        else:
+            prediction = "NO"
+        print(f"  predicted {prediction}, actual {row['BUY']}")
+
+        actual_labels.append(row["BUY"])
+        predicted_labels.append(prediction)
+
+    # Count the four outcomes with YES as the positive class.
+    tp = fp = fn = tn = 0
+    for actual, predicted in zip(actual_labels, predicted_labels):
+        if actual == "YES" and predicted == "YES":
+            tp += 1
+        elif actual == "NO" and predicted == "YES":
+            fp += 1
+        elif actual == "YES" and predicted == "NO":
+            fn += 1
+        else:
+            tn += 1
+
+    print(f"\nTP = {tp}, FP = {fp}, FN = {fn}, TN = {tn}")
+    print(f"Accuracy  = {tp + tn}/{len(test)} = {(tp + tn) / len(test):.4f}")
+    print(f"Precision = {tp}/{tp + fp} = {tp / (tp + fp):.4f}")
+    print(f"Recall    = {tp}/{tp + fn} = {tp / (tp + fn):.4f}")
 
 
 if __name__ == "__main__":
