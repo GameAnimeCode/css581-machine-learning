@@ -35,8 +35,9 @@ def load_usps() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """
     USPS digits split as the assignment specifies.
 
-    Returns X_train (7291, 256), X_test (2007, 256), y_train, y_test. Labels are
-    1 to 9 for those digits and 10 for digit 0; use to_digit() for display.
+    Returns X_train (7291, 256), X_test (2007, 256), y_train, y_test. Labels run
+    1 to 10 and show digits 0 to 9 (label 1 is digit 0, label 10 is digit 9),
+    not what the assignment text says; use to_digit() for display.
     """
     with np.load(DATA_DIR / "USPS_digits_python.npz", allow_pickle=False) as usps:
         X = usps["X"].astype(float)
@@ -45,8 +46,8 @@ def load_usps() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
 
 
 def to_digit(labels: np.ndarray) -> np.ndarray:
-    """Map USPS labels to the digit they show (label 10 is digit 0)."""
-    return np.asarray(labels) % 10
+    """Map USPS labels to the digit they show (label 1 is digit 0)."""
+    return np.asarray(labels) - 1
 
 
 def load_laptops() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
