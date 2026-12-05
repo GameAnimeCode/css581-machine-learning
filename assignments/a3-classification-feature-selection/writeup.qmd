@@ -215,7 +215,138 @@ Print one readable tree and compare split and stopping controls (`criterion`; `m
 
 **Answer:**
 
-> TODO
+> ```
+> Task IV: train (7291, 256), test (2007, 256), digits [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+>
+> Readable tree:
+> |--- feature_66 <= -1.00
+> |   |--- feature_189 <= -1.00
+> |   |   |--- feature_39 <= -0.49
+> |   |   |   |--- class: 4
+> |   |   |--- feature_39 >  -0.49
+> |   |   |   |--- class: 1
+> |   |--- feature_189 >  -1.00
+> |   |   |--- feature_149 <= -0.46
+> |   |   |   |--- class: 5
+> |   |   |--- feature_149 >  -0.46
+> |   |   |   |--- class: 6
+> |--- feature_66 >  -1.00
+> |   |--- feature_136 <= -0.98
+> |   |   |--- feature_76 <= -0.97
+> |   |   |   |--- class: 6
+> |   |   |--- feature_76 >  -0.97
+> |   |   |   |--- class: 0
+> |   |--- feature_136 >  -0.98
+> |   |   |--- feature_211 <= -0.98
+> |   |   |   |--- class: 9
+> |   |   |--- feature_211 >  -0.98
+> |   |   |   |--- class: 2
+>
+>
+> Tree: default (gini)
+>   accuracy 0.8525, fit 1.348 s, predict 0.001 s
+>   confusion matrix:
+> [[328   0   7   3   0   7   4   4   5   1]
+>  [  0 250   0   3   3   1   3   2   2   0]
+>  [  4   0 166  11   2   2   2   2   8   1]
+>  [  1   1   8 134   0  15   2   1   3   1]
+>  [  2   6   3   1 156   7   2   8   8   7]
+>  [  7   1   1  10   2 122   7   2   5   3]
+>  [  1   1   4   0   0   9 152   0   2   1]
+>  [  3   2   0   4   2   0   0 127   2   7]
+>  [  4   0   4   6   8   7   1   4 124   8]
+>  [  1   1   2   1   6   2   0   7   5 152]]
+>   worst recall: digit 8 (0.7470)
+>     predicted as 9: 8 times
+>     predicted as 4: 8 times
+>
+> Tree: criterion=entropy
+>   accuracy 0.8665, fit 1.782 s, predict 0.001 s
+>   confusion matrix:
+> [[336   0   6   0   1   3   7   1   4   1]
+>  [  0 249   0   2   6   1   4   0   1   1]
+>  [  7   1 154  13   2   4   9   1   6   1]
+>  [  5   0   5 136   1   9   0   1   8   1]
+>  [  1   2   4   3 171   0   1   4   6   8]
+>  [  6   1   3   7   3 130   4   0   4   2]
+>  [  3   0   5   0   2   7 149   2   1   1]
+>  [  0   2   0   2   5   0   0 128   3   7]
+>  [  5   1   3   3   8   5   3   1 131   6]
+>  [  0   0   3   0   6   2   1   5   5 155]]
+>   worst recall: digit 2 (0.7778)
+>     predicted as 3: 13 times
+>     predicted as 6: 9 times
+>
+> Tree: max_depth=10
+>   accuracy 0.8401, fit 1.002 s, predict 0.001 s
+>   confusion matrix:
+> [[328   0   4   6   2   2   3   1  12   1]
+>  [  0 244   0   3   3   1   3   2   6   2]
+>  [  6   0 163   7   5   2   3   2   9   1]
+>  [  0   0   6 128   1  16   2   2  11   0]
+>  [  5   1   6   2 151   3   4  10  11   7]
+>  [  8   0   3  15   5 110   7   1   8   3]
+>  [  1   1   3   2   1   4 150   0   7   1]
+>  [  0   1   0   2   4   1   0 126   3  10]
+>  [  3   1   4   1  11   6   3   0 131   6]
+>  [  1   0   1   1   5   4   0   6   4 155]]
+>   worst recall: digit 5 (0.6875)
+>     predicted as 3: 15 times
+>     predicted as 8: 8 times
+>
+> Tree: max_leaf_nodes=50
+>   accuracy 0.8156, fit 0.913 s, predict 0.001 s
+>   confusion matrix:
+> [[325   0   9   6   1   3   2   1  12   0]
+>  [  0 247   0   0   2   9   1   2   1   2]
+>  [  2   0 167   4   3   5   4   7   6   0]
+>  [  0   0  13 121   0  14   3  10   5   0]
+>  [  5   4  12   0 155   2   1  11   6   4]
+>  [  7   3   9  23   2 100   7   5   3   1]
+>  [  3   1   5   7   1  17 132   0   4   0]
+>  [  1   2   2   1   6   0   0 120   5  10]
+>  [  1   1  17   0  15   6   2   5 116   3]
+>  [  0   0   4   0   7   0   0   8   4 154]]
+>   worst recall: digit 5 (0.6250)
+>     predicted as 3: 23 times
+>     predicted as 2: 9 times
+>
+> Tree: min_samples_split=20
+>   accuracy 0.8470, fit 1.516 s, predict 0.001 s
+>   confusion matrix:
+> [[335   0   4   4   1   6   2   2   3   2]
+>  [  0 247   6   2   3   0   3   2   1   0]
+>  [  4   0 164  13   4   3   1   2   7   0]
+>  [  3   0   5 127   0  23   2   0   4   2]
+>  [  6   3   7   3 157   2   3   4   5  10]
+>  [  7   0   3   8   5 123   8   1   5   0]
+>  [  2   1   4   0   2   4 150   0   6   1]
+>  [  1   1   0   3   5   0   2 128   2   5]
+>  [  5   4   6   8   7   8   1   0 121   6]
+>  [  1   0   1   2   6   5   2   7   5 148]]
+>   worst recall: digit 8 (0.7289)
+>     predicted as 3: 8 times
+>     predicted as 5: 8 times
+>
+> Tree: min_samples_leaf=10
+>   accuracy 0.8421, fit 1.270 s, predict 0.001 s
+>   confusion matrix:
+> [[334   0   3   8   2   4   3   2   2   1]
+>  [  0 247   6   0   2   1   3   2   0   3]
+>  [  3   0 162  10   6   4   4   1   8   0]
+>  [  1   0   7 127   0  21   2   1   7   0]
+>  [  4   4   7   2 153   1   5   4  13   7]
+>  [  9   3   3   6   3 123   8   2   2   1]
+>  [  4   1   6   0   1   6 149   0   3   0]
+>  [  1   2   0   3   6   1   2 122   2   8]
+>  [  4   1   8   1  11   7   2   1 123   8]
+>  [  1   1   1   1   9   0   2   8   4 150]]
+>   worst recall: digit 8 (0.7410)
+>     predicted as 4: 11 times
+>     predicted as 9: 8 times
+> ```
+>
+> The fact that the instruction states that the label number 10 represents the digit 0 and upon looking at the images and the numbers of test cases we can confirm that the labels are numbered from 1 to 10 with corresponding digits 0 to 9 (and there is 359 test samples labeled 1 which corresponds to USPS zero) , thus we need to adjust our code by subtracting one from each label. When switching to an entropy-based decision criterion resulted in higher accuracy than Gini Tree default (highest was 0.8665 vs. 0.8525). Limiting how large the tree could grow decreased the training time in most cases but also impacted accuracy; it dropped to 0.8470 when using `min_samples_split = 20` , 0.8421 when using `min_samples_leaf = 10` , 0.8401 when using `max_depth = 10` and lowest 0.8156 when using `max_leaf_nodes = 50`. Of all the different settings, digit 8 most often has the worst recall and was most often incorrectly classified as digit 4 or 9, while digit 5 was most often incorrectly classified as digit 3; as many as 23 times the digit 5 was misclassified as digit 3 under max leaf node restriction of 50.
 
 ### 2. k-Nearest Neighbors
 
@@ -223,7 +354,94 @@ Report at least three values of $k$ and include a distance-weighted variation. A
 
 **Answer:**
 
-> TODO
+> ```
+> kNN: k=1
+>   accuracy 0.9502, fit 0.005 s, predict 0.065 s
+>   confusion matrix:
+> [[354   0   2   0   0   0   1   1   0   1]
+>  [  0 257   0   0   4   0   2   1   0   0]
+>  [  5   0 186   1   1   1   0   2   2   0]
+>  [  2   0   1 150   0   9   0   1   1   2]
+>  [  0   1   1   0 184   1   2   2   1   8]
+>  [  2   0   2   4   0 147   0   0   3   2]
+>  [  0   0   2   0   1   1 166   0   0   0]
+>  [  0   0   1   1   3   0   0 140   1   1]
+>  [  4   0   1   5   1   1   0   0 151   3]
+>  [  1   0   0   0   1   0   0   2   1 172]]
+>   worst recall: digit 3 (0.9036)
+>     predicted as 5: 9 times
+>     predicted as 9: 2 times
+>
+> kNN: k=3
+>   accuracy 0.9482, fit 0.007 s, predict 0.046 s
+>   confusion matrix:
+> [[355   0   3   0   0   0   0   0   0   1]
+>  [  0 257   0   0   4   0   2   1   0   0]
+>  [  6   0 184   1   0   1   0   2   4   0]
+>  [  3   0   1 152   0   8   0   0   1   1]
+>  [  0   2   2   0 179   0   2   1   1  13]
+>  [  3   0   1   3   0 147   0   0   2   4]
+>  [  3   0   3   0   1   1 162   0   0   0]
+>  [  0   0   1   0   5   0   0 140   0   1]
+>  [  3   0   2   2   0   2   0   0 154   3]
+>  [  1   0   0   0   2   0   0   0   1 173]]
+>   worst recall: digit 4 (0.8950)
+>     predicted as 9: 13 times
+>     predicted as 6: 2 times
+>
+> kNN: k=5
+>   accuracy 0.9502, fit 0.007 s, predict 0.047 s
+>   confusion matrix:
+> [[355   0   2   0   1   0   0   0   0   1]
+>  [  0 259   0   0   3   0   2   0   0   0]
+>  [  6   0 183   1   2   0   1   2   3   0]
+>  [  1   0   1 152   0   8   0   1   1   2]
+>  [  0   2   4   0 180   0   2   2   0  10]
+>  [  3   0   2   4   0 145   0   0   2   4]
+>  [  1   0   3   0   2   0 164   0   0   0]
+>  [  0   0   1   0   6   0   0 140   0   0]
+>  [  2   0   0   2   0   2   1   0 156   3]
+>  [  1   0   0   0   2   0   0   0   1 173]]
+>   worst recall: digit 4 (0.9000)
+>     predicted as 9: 10 times
+>     predicted as 2: 4 times
+>
+> kNN: k=7
+>   accuracy 0.9467, fit 0.007 s, predict 0.079 s
+>   confusion matrix:
+> [[355   0   2   0   1   0   0   0   0   1]
+>  [  0 259   0   0   3   0   2   0   0   0]
+>  [  7   0 182   1   1   0   2   2   3   0]
+>  [  4   0   1 152   0   5   0   2   1   1]
+>  [  0   2   3   0 179   0   2   2   1  11]
+>  [  3   0   2   4   0 145   0   0   2   4]
+>  [  1   0   2   0   2   1 164   0   0   0]
+>  [  0   0   1   0   5   1   0 138   0   2]
+>  [  5   1   0   2   0   1   1   0 153   3]
+>  [  1   0   0   0   2   0   0   0   1 173]]
+>   worst recall: digit 4 (0.8950)
+>     predicted as 9: 11 times
+>     predicted as 2: 3 times
+>
+> kNN: k=5, distance-weighted
+>   accuracy 0.9527, fit 0.009 s, predict 0.065 s
+>   confusion matrix:
+> [[355   0   2   0   1   0   0   0   0   1]
+>  [  0 259   0   0   3   0   2   0   0   0]
+>  [  5   0 183   1   2   0   1   2   4   0]
+>  [  1   0   1 151   0   9   0   1   1   2]
+>  [  0   2   2   0 181   0   2   2   1  10]
+>  [  2   0   1   3   0 148   0   0   2   4]
+>  [  1   0   2   0   2   0 165   0   0   0]
+>  [  0   0   1   0   5   0   0 140   1   0]
+>  [  2   0   0   2   0   2   0   0 157   3]
+>  [  1   0   0   0   2   0   0   0   1 173]]
+>   worst recall: digit 4 (0.9050)
+>     predicted as 9: 10 times
+>     predicted as 7: 2 times
+> ```
+>
+> The overall accuracy of kNN doesn't improve much with a larger K in terms of the number of nearest neighbor votes. Both $k = 1$ and $k = 5$ show an overall accuracy of .9502. At $k = 3$, the overall accuracy falls to .9482. And it drops again to .9467 at $k = 7$. For $k = 5$, the use of distance weighting provides the best k-Nearest Neighbor Accuracy at .9527. By doing so, this method gives more weight to those closest neighbors than those farther away when determining what will be their vote. In addition, error patterns change somewhat with how many neighbors are being considered. When using $k = 1$, digit 3 had the lowest recall (i.e., was most often incorrectly predicted) as it was incorrectly predicted as 5 nine times. However, when using $k \ge 3$, digit 4 became the class that was most often misclassified, as it was misclassified as 9 ten through thirteen times.
 
 ### 3. One-vs-Rest SVM
 
@@ -231,10 +449,82 @@ Compare a linear kernel with polynomial kernels.
 
 **Answer:**
 
-> TODO
+> ```
+> SVM: linear
+>   accuracy 0.9163, fit 3.662 s, predict 0.232 s
+>   confusion matrix:
+> [[350   0   2   1   3   0   0   0   3   0]
+>  [  0 255   1   3   2   0   2   0   1   0]
+>  [  5   0 168   6   9   1   1   2   6   0]
+>  [  2   0   4 142   2   8   0   3   3   2]
+>  [  1   2   7   0 177   1   2   2   3   5]
+>  [  3   0   0   7   3 143   0   0   0   4]
+>  [  0   0   3   0   2   2 162   0   1   0]
+>  [  2   0   2   2   4   0   0 133   0   4]
+>  [  5   0   4   4   1   6   1   0 144   1]
+>  [  0   2   2   0   2   0   0   3   3 165]]
+>   worst recall: digit 2 (0.8485)
+>     predicted as 4: 9 times
+>     predicted as 8: 6 times
+>
+> SVM: polynomial, degree 2
+>   accuracy 0.9472, fit 1.643 s, predict 0.153 s
+>   confusion matrix:
+> [[354   0   2   0   1   0   2   0   0   0]
+>  [  0 255   0   1   5   0   3   0   0   0]
+>  [  3   0 184   1   3   1   0   1   4   1]
+>  [  2   0   0 154   0   7   0   0   2   1]
+>  [  0   2   4   1 187   1   1   1   0   3]
+>  [  2   0   1   4   1 147   0   0   3   2]
+>  [  0   1   2   0   3   0 163   0   1   0]
+>  [  0   0   1   1   5   0   0 136   3   1]
+>  [  4   0   2   2   2   2   0   0 152   2]
+>  [  1   0   0   0   4   0   0   0   3 169]]
+>   worst recall: digit 8 (0.9157)
+>     predicted as 0: 4 times
+>     predicted as 9: 2 times
+>
+> SVM: polynomial, degree 3
+>   accuracy 0.9527, fit 1.436 s, predict 0.196 s
+>   confusion matrix:
+> [[354   0   2   0   1   0   1   0   1   0]
+>  [  0 256   0   0   5   0   3   0   0   0]
+>  [  2   0 185   2   2   1   0   1   4   1]
+>  [  1   0   0 155   0   8   0   0   1   1]
+>  [  0   2   4   1 189   1   1   0   0   2]
+>  [  2   0   0   4   1 148   0   0   2   3]
+>  [  0   0   2   1   2   0 164   0   1   0]
+>  [  0   0   1   1   6   0   0 135   3   1]
+>  [  3   0   1   2   2   2   0   0 155   1]
+>  [  0   1   0   0   4   0   0   0   1 171]]
+>   worst recall: digit 7 (0.9184)
+>     predicted as 4: 6 times
+>     predicted as 8: 3 times
+> ```
+>
+> The use of non-linear (polynomial) kernels for classification improved the results in comparison with the linear kernel: 0.9472 vs. 0.9163 accuracy using a second-degree polynomial and 0.9527 vs. 0.9163 accuracy using a third-degree polynomial; the third-degree polynomial ties the best accuracy obtained by k-Nearest Neighbor. A linear boundary was clearly slower than the others, taking 3.66 seconds to be fitted. This indicates poor separation of digit classes along straight lines. In contrast, the boundaries formed by the curved function $$(1 + x^Tz)^{p}$$ contain pixel products which improves the ability to distinguish digit classes. As the worst class recall increases so does the overall accuracy. Under the linear kernel, it was most difficult to classify digit 2 (misclassified as digits 4 nine times and 8 six times), while at degrees two and three this difficulty shifted to digit eight (predicted as digit 0 four times) and digit seven (predicted as digit 4 six times), respectively.
 
 ### 4. Training Time and Model Comparison
 
 **Answer:**
 
-> TODO
+> ```
+> Training-time comparison
+> model                           accuracy   fit (s)  predict (s)
+> Tree: default (gini)              0.8525     1.348        0.001
+> Tree: criterion=entropy           0.8665     1.782        0.001
+> Tree: max_depth=10                0.8401     1.002        0.001
+> Tree: max_leaf_nodes=50           0.8156     0.913        0.001
+> Tree: min_samples_split=20        0.8470     1.516        0.001
+> Tree: min_samples_leaf=10         0.8421     1.270        0.001
+> kNN: k=1                          0.9502     0.005        0.065
+> kNN: k=3                          0.9482     0.007        0.046
+> kNN: k=5                          0.9502     0.007        0.047
+> kNN: k=7                          0.9467     0.007        0.079
+> kNN: k=5, distance-weighted       0.9527     0.009        0.065
+> SVM: linear                       0.9163     3.662        0.232
+> SVM: polynomial, degree 2         0.9472     1.643        0.153
+> SVM: polynomial, degree 3         0.9527     1.436        0.196
+> ```
+>
+> Decision Trees are approximately 0.9-1.8 seconds when fitted, however after that decision trees provide rapid decisions in about 0.001 seconds; the best decision tree accuracy is 0.8665. On the other hand, k-Nearest Neighbor's training occurs in less than 0.01 seconds since the algorithm merely stores the entire data set. The primary computation associated with k-Nearest Neighbor has shifted from training to prediction (0.05 to 0.08 s), which involves comparing each testing image to every training example (7,291). Support Vector Machines take the longest amount of time to make predictions on the data, and the linear kernel takes the longest to fit. Training time ranges from 1.4 to 3.7 seconds and predicting times range from .15 to .23 seconds. Despite this extra time, the third degree polynomial kernel only matched the .9527 accuracy of distance weighted k-Nearest Neighbor ($k=5$).
