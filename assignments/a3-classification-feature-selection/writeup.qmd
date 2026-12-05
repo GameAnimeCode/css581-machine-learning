@@ -189,7 +189,19 @@ Submit the script; the best score and feature subset for each $k$; and answers e
 
 **Answer:**
 
-> TODO
+> ```
+> Task III Part 2: random search, 1000 trials per k
+> k  test    train   features (one-based)
+> 1  0.7543  0.7510  [3]
+> 2  0.7757  0.7775  [2, 12]
+> 3  0.8157  0.7995  [3, 9, 12]
+> 4  0.8386  0.8540  [3, 9, 12, 13]
+> 5  0.8329  0.8545  [3, 6, 9, 12, 13]
+> 6  0.8371  0.8525  [2, 3, 7, 9, 12, 13]
+> 7  0.8386  0.8580  [1, 3, 4, 8, 11, 12, 13]
+> ```
+>
+> The improvement stops at $k = 4$, where features $[3, 9, 12, 13]$ reach a test score of 0.8386. This beats the all-feature test score (0.8171) by about 1.5 more correct predictions out of 70. The extra features are redundant or noisy and allow the model to memorize coincidences which would not carry over to new patients. Here the all-feature model is susceptible to overfitting.
 
 ## Task IV: Classification Models on USPS Digits (45 points)
 
