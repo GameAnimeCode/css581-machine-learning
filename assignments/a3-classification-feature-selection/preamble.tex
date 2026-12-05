@@ -48,3 +48,12 @@
 % lacks (Greek letters, arrows), so they are not dropped from source listings.
 \directlua{luaotfload.add_fallback("monofallback", {"latinmodern-math.otf:mode=node;"})}
 \setmonofont{Latin Modern Mono}[BoldFont={lmmonolt10-bold.otf}, RawFeature={fallback=monofallback}]
+
+% Yellow box for TODO notes: wrap text in \begin{todo} ... \end{todo}.
+\usepackage{xcolor}
+\usepackage{framed}
+\definecolor{todoyellow}{HTML}{FFF2A8}
+\newenvironment{todo}%
+  {\def\FrameCommand{\fboxsep=6pt\colorbox{todoyellow}}%
+   \MakeFramed{\advance\hsize-\width\FrameRestore}\noindent\textbf{TODO:} }%
+  {\endMakeFramed}
