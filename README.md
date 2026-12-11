@@ -10,6 +10,7 @@ Each assignment is a folder with Python code and a writeup. Writeups are Markdow
 - [a1-ml-foundations](assignments/a1-ml-foundations)
 - [a2-distance-probability-pca](assignments/a2-distance-probability-pca)
 - [a3-classification-feature-selection](assignments/a3-classification-feature-selection)
+- [a4-neural-networks-kmeans](assignments/a4-neural-networks-kmeans)
 <!-- assignments:end -->
 
 ## Layout

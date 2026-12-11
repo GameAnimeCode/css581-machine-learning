@@ -10,6 +10,9 @@
     },
     {
       "root": "assignments/a3-classification-feature-selection/src"
+    },
+    {
+      "root": "assignments/a4-neural-networks-kmeans/src"
     }
   ]
 }

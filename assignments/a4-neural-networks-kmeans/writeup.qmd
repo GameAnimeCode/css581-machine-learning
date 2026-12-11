@@ -1,0 +1,165 @@
+---
+filters:
+  - quarto
+  - ../../filters/crossref-link.lua
+format:
+  pdf:
+    documentclass: article
+    papersize: letter
+    fontsize: 12pt
+    geometry:
+      - margin=1in
+    include-in-header: preamble.tex
+---
+
+```{=latex}
+% Fill these in once per assignment. They feed the first-page block,
+% the running header (page 2 onward), and the footer.
+% Name, last name, ID, and email are NOT set here. scripts/build-writeup.sh
+% injects them at build time from .local/student.env, so they stay out of git.
+\newcommand{\courseName}{CSS 581: Machine Learning}
+\newcommand{\dueDate}{Month DD, YYYY}
+\newcommand{\asgTitle}{Assignment 4: Artificial Neural Networks and K-means Clustering}
+\newcommand{\codeRepo}{\url{https://github.com/GameAnimeCode/css581-machine-learning}}
+
+\thispagestyle{firstpage}
+\noindent \stuName \hfill \courseName \\
+\stuId{} | \stuEmail \hfill \dueDate
+
+\bigskip
+\begin{center}
+{\Large\bfseries \asgTitle}
+\end{center}
+```
+
+## Problem 1: Artificial Neural Networks and XOR (20 points)
+
+The network in @fig-network has a single hidden neuron $X_3$ and direct connections from the inputs to the output $X_4$. The number above each neuron is its threshold, which is subtracted from the net input, so the hidden neuron computes $X_3 = \operatorname{step}(X_1 + X_2 - 1.5)$.
+
+![*Threshold network with one hidden neuron and direct input-to-output connections.*](figures/problem-1-network.png){#fig-network width=80%}
+
+For parts (b) and (c), the decision boundary should not be limited to the unit square; show its behavior in the surrounding $X_1$–$X_2$ plane as well.
+
+### (a) Truth Table
+
+Construct a truth table for all variables $X_1$, $X_2$, $X_3$, and $X_4$. Show that the network solves the XOR problem.
+
+**Answer:**
+
+\begin{todo}Truth table from \texttt{src/xor\_network.py}, and the check that $X_4 = X_1 \oplus X_2$.\end{todo}
+
+### (b) Decision Boundary of $X_3$
+
+Plot the decision boundary of $X_3$ in the $X_1$–$X_2$ plane.
+
+**Answer:**
+
+\begin{todo}Boundary plot from \texttt{src/xor\_network.py}.\end{todo}
+
+### (c) Decision Boundary of $X_4$
+
+Plot the decision boundary of $X_4$ in the $X_1$–$X_2$ plane and explain how you derive it.
+
+**Answer:**
+
+\begin{todo}Boundary plot from \texttt{src/xor\_network.py} and the derivation.\end{todo}
+
+### (d) Justification
+
+Justify your answers to parts (a) to (c).
+
+**Answer:**
+
+\begin{todo}Justify parts (a) to (c).\end{todo}
+
+## Problem 2: K-means Clustering of 3D Density Voxels (35 points)
+
+The map `data/1oaiA00_density.npz` is a small protein domain with four helices. At medium resolution each helix appears as an elongated rod of high-density voxels. The goal is to find when plain K-means captures these rods, diagnose when it does not, and design a post-processing step that yields four physically coherent groups.
+
+The `density` array has shape $(81, 77, 78)$ in $(z, y, x)$ order. An array location $(i_z, i_y, i_x)$ maps to the physical coordinate
+
+$$\mathbf{x} = \begin{bmatrix} x \\ y \\ z \end{bmatrix} = \begin{bmatrix} o_x \\ o_y \\ o_z \end{bmatrix} + \begin{bmatrix} s_x i_x \\ s_y i_y \\ s_z i_z \end{bmatrix},$$
+
+with spacing `voxel_size_xyz` and origin `origin_xyz` in angstroms. For a threshold $\tau$ only the voxels in $S_\tau = \{(i_z, i_y, i_x) : D[i_z, i_y, i_x] \ge \tau\}$ are clustered. K-means seeks a partition $C_1, \ldots, C_k$ and centroids $\boldsymbol\mu_1, \ldots, \boldsymbol\mu_k$ that minimize
+
+$$J = \sum_{j=1}^{k} \sum_{\mathbf{x}_i \in C_j} \lVert \mathbf{x}_i - \boldsymbol\mu_j \rVert^2, \qquad \boldsymbol\mu_j = \frac{1}{|C_j|} \sum_{\mathbf{x}_i \in C_j} \mathbf{x}_i.$$
+
+The K-means loop is written with NumPy; no packaged estimator such as `sklearn.cluster.KMeans` is used. Every result below is reproduced by `python assignments/a4-neural-networks-kmeans/src/main.py`.
+
+### 1. K-means Implementation (10 points)
+
+Submit clear, commented Python source that loads the NPZ archive and constructs physical 3D coordinates; implements initialization, assignment, centroid update, convergence, and empty-cluster handling; reports final inertia, iteration count, and cluster sizes; and generates a labeled 3D visualization of the clustering result. State the initialization, empty-cluster handling, stopping rule, random seed, and number of restarts.
+
+**Answer:**
+
+\begin{todo}Settings (initialization, empty clusters, stopping rule, seed, restarts), the console output for one run, and the labeled 3D figure.\end{todo}
+
+### 2. Threshold Experiment (5 points)
+
+Repeat preprocessing with $\tau \in \{0.43, 0.46, 0.49\}$. Report the number of retained voxels for each threshold and show how the apparent structures change. Additional thresholds may be added if they support the analysis.
+
+**Answer:**
+
+\begin{todo}Retained-voxel table and the per-threshold figure.\end{todo}
+
+### 3. Cluster-Count Study and Post-processing (10 points)
+
+For every required threshold, run K-means with $k \in \{3, 4, 5\}$, using multiple initializations so one poor random start does not decide the comparison.
+
+#### 3.1 Objective and Diagnostics
+
+Compare the objective value and at least one additional quantitative or structural diagnostic across the nine settings.
+
+**Answer:**
+
+\begin{todo}Nine-setting table: inertia plus the extra diagnostic.\end{todo}
+
+#### 3.2 Failure Modes of Plain K-means
+
+Explain where plain K-means merges a helix, splits a helix, or assigns a disconnected region.
+
+**Answer:**
+
+\begin{todo}Merges, splits, and disconnected assignments, with figures.\end{todo}
+
+#### 3.3 Post-processing Strategy
+
+Design and implement a post-processing strategy for a four-helix result.
+
+**Answer:**
+
+\begin{todo}Describe the strategy in \texttt{src/postprocess.py}.\end{todo}
+
+#### 3.4 Consistency with the Voxel Geometry
+
+Justify why the strategy is consistent with the voxel geometry.
+
+**Answer:**
+
+\begin{todo}Justify the strategy.\end{todo}
+
+#### 3.5 Plain $k = 4$ Against the Final Four Groups
+
+Show plain $k = 4$ K-means and the final four-group result from the same view.
+
+**Answer:**
+
+\begin{todo}Side-by-side figure from the same view.\end{todo}
+
+### 4. Report Quality and Discussion (10 points)
+
+The report needs methods, experiment settings, tables, labeled figures, interpretation, limitations, and a conclusion, and must be reproducible from the submitted files. Discuss why the smallest K-means objective is not, by itself, evidence that the biologically intended four structures were recovered.
+
+#### Why the Smallest Objective Is Not Enough
+
+**Answer:**
+
+\begin{todo}Discussion of the objective versus the four helices.\end{todo}
+
+#### Limitations
+
+\begin{todo}Limitations.\end{todo}
+
+#### Conclusion
+
+\begin{todo}Conclusion.\end{todo}
