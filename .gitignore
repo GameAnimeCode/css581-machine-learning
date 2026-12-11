@@ -14,6 +14,7 @@ __pycache__/
 # Quarto build output
 .quarto/
 assignments/**/*.pdf
+assignments/**/*.zip
 assignments/**/writeup.tex
 assignments/**/personal.tex
 assignments/**/*_files/
