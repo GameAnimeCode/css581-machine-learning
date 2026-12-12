@@ -1,90 +1,138 @@
 """
-Problem 2, Task 1: K-means written with NumPy (no packaged estimator).
+Problem 2, Task 1
+K-means written with NumPy
 
-Minimizes J = sum_j sum_{x in C_j} ||x - mu_j||^2 with Euclidean assignment and
-arithmetic-mean centroid updates. Running this file clusters the tau = 0.43
-voxels with k = 4, prints inertia, iteration count, and cluster sizes, and saves
-a labeled 3D figure.
+AI: the plotting at the end of main() (marked "# AI") was written by AI, along
+with the helpers it imports from common.py and plotting.py.
 """
-
-from dataclasses import dataclass
 
 import matplotlib.pyplot as plt
 import numpy as np
 
 from common import N_RESTARTS, SEED, load_density, threshold_points
-from plotting import save, scatter_clusters
+from plotting import new_3d_axes, save, scatter_clusters
 
 MAX_ITER = 300
-TOL = 1e-6  # stop when no centroid moves more than this (angstroms)
+TOL = 1e-6  # angstroms
 
 
-@dataclass
-class KMeansResult:
-    labels: np.ndarray  # (n,) cluster index per point
-    centroids: np.ndarray  # (k, 3)
-    inertia: float  # final objective J
-    n_iter: int  # iterations until convergence
-    seed: int  # seed of the run that produced this result
-
-    @property
-    def sizes(self) -> np.ndarray:
-        return np.bincount(self.labels, minlength=len(self.centroids))
+def init_centroids(points, k, rng):
+    """Pick k different voxels at random as the starting centroids."""
+    rows = rng.choice(len(points), size=k, replace=False)
+    return points[rows].copy()
 
 
-def init_centroids(X: np.ndarray, k: int, rng: np.random.Generator) -> np.ndarray:
-    """Initial centroids. TODO: choose (e.g. k-means++) and report it."""
-    raise NotImplementedError
+def assign_clusters(points, centroids):
+    """Return the index of the closest centroid for every point."""
+    differences = points[:, np.newaxis, :] - centroids[np.newaxis, :, :]
+    squared_distances = np.sum(differences**2, axis=2)
+
+    return np.argmin(squared_distances, axis=1)
 
 
-def assign(X: np.ndarray, centroids: np.ndarray) -> np.ndarray:
-    """Index of the nearest centroid for each point (squared Euclidean distance)."""
-    raise NotImplementedError  # TODO: vectorized (n, k) distance matrix
-
-
-def update(
-    X: np.ndarray, labels: np.ndarray, k: int, rng: np.random.Generator
-) -> np.ndarray:
+def update_centroids(points, labels, centroids):
     """
-    Mean of each cluster's points.
-
-    TODO: empty-cluster handling, e.g. reseed an empty cluster at the point
-    farthest from its centroid, and report the rule.
+    Move each centroid to the mean of its points.
+    Empty clusters move to the point farthest from its centroid.
     """
-    raise NotImplementedError
+    new_centroids = centroids.copy()
+    labels = labels.copy()
+
+    # Squared distance from each point to its own centroid
+    squared_distances = np.sum((points - centroids[labels]) ** 2, axis=1)
+
+    for j in range(len(centroids)):
+        members = points[labels == j]
+
+        if len(members) > 0:
+            new_centroids[j] = np.mean(members, axis=0)
+        else:
+            # Move empty cluster to the farthest point
+            farthest = np.argmax(squared_distances)
+            new_centroids[j] = points[farthest]
+            labels[farthest] = j
+            # Zero out so another empty cluster will not pick the same point
+            squared_distances[farthest] = 0
+
+    return new_centroids
 
 
-def inertia(X: np.ndarray, labels: np.ndarray, centroids: np.ndarray) -> float:
-    """The objective J."""
-    raise NotImplementedError  # TODO
+def compute_inertia(points, labels, centroids):
+    """Sum of squared distances from each point to its centroid."""
+    return np.sum((points - centroids[labels]) ** 2)
 
 
-def kmeans(X: np.ndarray, k: int, seed: int) -> KMeansResult:
-    """One run: initialize, then alternate assign and update until converged."""
-    raise NotImplementedError  # TODO: stop on TOL or MAX_ITER, record n_iter
+def run_kmeans(points, k, seed):
+    """One K-means run. Returns labels, centroids, inertia, and iterations."""
+    rng = np.random.default_rng(seed)
+    centroids = init_centroids(points, k, rng)
+
+    iterations = 0
+    for iterations in range(1, MAX_ITER + 1):
+        labels = assign_clusters(points, centroids)
+        new_centroids = update_centroids(points, labels, centroids)
+
+        shift = np.max(np.sqrt(np.sum((new_centroids - centroids) ** 2, axis=1)))
+        centroids = new_centroids
+
+        if shift <= TOL:
+            break
+
+    labels = assign_clusters(points, centroids)
+
+    return labels, centroids, compute_inertia(points, labels, centroids), iterations
 
 
-def kmeans_restarts(
-    X: np.ndarray, k: int, n_restarts: int = N_RESTARTS, base_seed: int = SEED
-) -> KMeansResult:
-    """Best of n_restarts runs (seeds base_seed, base_seed + 1, ...) by inertia."""
-    raise NotImplementedError  # TODO
+def run_kmeans_restarts(points, k):
+    """
+    Run K-means N_RESTARTS times with consecutive seeds from SEED.
+    Returns the lowest-inertia run and all inertias.
+    """
+    labels, centroids, inertia, iterations = run_kmeans(points, k, SEED)
+    best = (labels, centroids, inertia, iterations, SEED)
+    all_inertias = [inertia]
+
+    for restart in range(1, N_RESTARTS):
+        seed = SEED + restart
+        labels, centroids, inertia, iterations = run_kmeans(points, k, seed)
+        all_inertias.append(inertia)
+
+        if inertia < best[2]:
+            best = (labels, centroids, inertia, iterations, seed)
+
+    return best, np.array(all_inertias)
 
 
-def main() -> None:
-    tau, k = 0.43, 4
-    points, _, _ = threshold_points(load_density(), tau)
-    result = kmeans_restarts(points, k)
-    print(f"Task 1: tau={tau}, k={k}, n={len(points)}")
+def main():
+    tau = 0.43
+    k = 4
+    points, values, indices = threshold_points(load_density(), tau)
+
+    print("Task 1: K-means")
     print(
-        f"inertia={result.inertia:.2f}  iterations={result.n_iter}  "
-        f"seed={result.seed}"
+        f"  init: {k} random distinct voxels, "
+        f"seeds {SEED} to {SEED + N_RESTARTS - 1}"
     )
-    print(f"cluster sizes={result.sizes.tolist()}")
+    print(f"  restarts: {N_RESTARTS}, best inertia kept")
+    print("  empty cluster: moved to the point farthest from its centroid")
+    print(f"  stop: largest centroid shift <= {TOL} A, or {MAX_ITER} iterations")
 
-    fig = plt.figure(figsize=(7, 6))
-    ax = fig.add_subplot(projection="3d")
-    scatter_clusters(ax, points, result.labels, f"K-means, k = {k}, τ = {tau}")
+    best, all_inertias = run_kmeans_restarts(points, k)
+    labels, centroids, inertia, iterations, seed = best
+    sizes = np.bincount(labels, minlength=k)
+
+    print(f"tau = {tau}, k = {k}, n = {len(points)}")
+    print(f"  best seed {seed}: inertia {inertia:.1f}, {iterations} iterations")
+    print(f"  cluster sizes {sizes.tolist()}")
+    print(
+        f"  inertia over restarts: min {all_inertias.min():.1f}, "
+        f"max {all_inertias.max():.1f}"
+    )
+
+    # AI: labeled 3D figure of the best run.
+    fig = plt.figure(figsize=(6, 5.5))
+    ax = new_3d_axes(fig, 1, 1, 1)
+    scatter_clusters(ax, points, labels, f"K-means, k = {k}, τ = {tau}")
     save(fig, "task-1-kmeans.png")
 
 
