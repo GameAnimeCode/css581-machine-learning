@@ -34,3 +34,9 @@ This runs every Problem 2 task in order. Problem 1 is worked by hand in the repo
 | `src/inspect_dataset.py` | Data-inspection starter supplied with the assignment |
 
 The data file `data/1oaiA00_density.npz` is loaded by a path relative to the source files, so the program runs from any working directory.
+
+## AI Use
+
+I used an AI coding assistant on this assignment, as follows.
+
+**Problem 2 Code:** Code the AI wrote is labeled. Each module docstring has an "AI:" note, and the functions or blocks are marked `# AI`. That covers all of `src/common.py` and `src/plotting.py`, plus the figure functions in the other files and the cluster matching in `src/postprocess.py`. The rest of the code (the K-means loop, the threshold and cluster-count experiments, and the post-processing) is mine; though AI did scaffold it.
