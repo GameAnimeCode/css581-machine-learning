@@ -201,7 +201,33 @@ Submit clear, commented Python source that loads the NPZ archive and constructs 
 
 **Answer:**
 
-\begin{todo}Settings (initialization, empty clusters, stopping rule, seed, restarts), the console output for one run, and the labeled 3D figure.\end{todo}
+> The algorithm used for k-means clustering in `src/kmeans.py` (parameters given in @tbl-kmeans-settings) reads the file `data/1oaiA00_density.npz` and selects all voxels having density greater than or equal to $\tau$. The indices of these voxels $(i_z, i_y, i_x)$ are converted to $(x,y,z)$ and transformed to real space coordinates with origin $(-35.78,-1.76,-37.65)\,\text{\AA}$ and $1\,\text{\AA}$ grid size, resulting in $n=1371$ data points for $\tau=0.43$.
+> For the initial $k$ centroids, $k$ distinct voxels are picked uniformly at random. In each step the points are clustered according to their squared Euclidean distance to the centroids, and the centroids are recomputed as the average of the points in the clusters. When updating the centroids, if one of the clusters is empty, its centroid is repositioned to the point that lies furthest from its own centroid. This reduces the value of $J$ without changing the number of clusters ($k$). The process stops when there is no movement of the centroids larger than $10^{-6}\,\text{\AA}$ (or after 300 iterations). Due to the sensitivity of k-means to the starting configuration, the function `run_kmeans_restarts` performs 20 different runs with seeds 581 to 600 consecutively and keeps the solution with the smallest inertia. For $\tau=0.43$ and $k=4$, the values for inertia obtained with 20 different starts range from $J=35760.9$ to $47453.5$ (32.7% higher than the minimum), showing how bad a local minimum may be reached due to the choice of start configuration. According to the printout and as illustrated in @fig-task-1-kmeans, the optimal result was found with seed 583, which converged after 11 iterations with cluster sizes 266, 238, 408, and 459.
+>
+> | Setting | Choice |
+> |:--|:--|
+> | Threshold and $k$ | $\tau = 0.43$, $k = 4$ |
+> | Initialization | $k$ distinct retained voxels drawn at random |
+> | Empty cluster | Centroid moved to the point farthest from its own centroid |
+> | Stopping rule | Largest centroid shift $\le 10^{-6}$ Å, or 300 iterations |
+> | Random seeds | 581 to 600, one per restart |
+> | Restarts | 20; the run with the lowest $J$ is kept |
+>
+> : K-means settings used for every run in Problem 2. {#tbl-kmeans-settings}
+>
+> ```text
+> Task 1: K-means
+>   init: 4 random distinct voxels, seeds 581 to 600
+>   restarts: 20, best inertia kept
+>   empty cluster: moved to the point farthest from its centroid
+>   stop: largest centroid shift <= 1e-06 A, or 300 iterations
+> tau = 0.43, k = 4, n = 1371
+>   best seed 583: inertia 35760.9, 11 iterations
+>   cluster sizes [266, 238, 408, 459]
+>   inertia over restarts: min 35760.9, max 47453.5
+> ```
+>
+> ![*Best of 20 K-means restarts with $k = 4$ at $\tau = 0.43$ (seed 583, $J = 35760.9$). Each color is one cluster; axes are physical coordinates in Å.*](figures/task-1-kmeans.png){#fig-task-1-kmeans width=4.5in}
 
 ### 2. Threshold Experiment (5 points)
 
@@ -209,7 +235,21 @@ Repeat preprocessing with $\tau \in \{0.43, 0.46, 0.49\}$. Report the number of 
 
 **Answer:**
 
-\begin{todo}Retained-voxel table and the per-threshold figure.\end{todo}
+> Increasing the value of the density threshold $\tau$ removes more and more voxels and disconnects the helices (see @tbl-thresholds, @fig-task-2-projections, and @fig-task-2-pieces). For the three required values there are 1371 voxels for $\tau = 0.43$, 917 for $\tau = 0.46$, and 526 for $\tau = 0.49$. This corresponds to a reduction of a third or more in the number of voxels at each increase of the threshold, because the density in the shell of the helices falls below the threshold. With 26-connectivity at $\tau = 0.43$, the four helices form one connected component of 1370 voxels, plus one 1-voxel speck, so they are not separated by connected components. For $\tau = 0.46$, the helix in the lower right is disconnected and forms a component of 61 voxels, while the other three helices form a component of 855 voxels, plus one speck. For $\tau = 0.49$, the four helices are disconnected and form four connected components of sizes 180, 179, 146, and 21 voxels without any specks. The other two thresholds are $\tau = 0.40$, where all voxels form one connected component of 1944 voxels, and $\tau = 0.52$, where the smallest helix is reduced to a 3-voxel speck. So $\tau = 0.49$ is the only threshold among those considered that gives four helices as connected components.
+>
+> | $\tau$ | Retained voxels | Pieces | Specks | Piece sizes |
+> |:-:|:-:|:-:|:-:|:--|
+> | 0.40 | 1944 | 1 | 0 | 1944 |
+> | 0.43 | 1371 | 2 | 1 | 1370, 1 |
+> | 0.46 | 917 | 3 | 1 | 855, 61, 1 |
+> | 0.49 | 526 | 4 | 0 | 180, 179, 146, 21 |
+> | 0.52 | 263 | 4 | 1 | 91, 91, 78, 3 |
+>
+> : Retained voxels and 26-connected pieces per threshold. Specks are pieces with fewer than 5 voxels. The thresholds 0.40 and 0.52 were added to bracket the three required values. {#tbl-thresholds}
+>
+> ![*Maximum-intensity projections of the thresholded map along $z$, $y$, and $x$ (columns) for each required $\tau$ (rows). Axes are array indices.*](figures/task-2-projections.png){#fig-task-2-projections width=6in}
+>
+> ![*Retained voxels at each required $\tau$, colored by 26-connected piece, from the same view as the clustering figures.*](figures/task-2-pieces.png){#fig-task-2-pieces width=6.5in}
 
 ### 3. Cluster-Count Study and Post-processing (10 points)
 
@@ -221,7 +261,57 @@ Compare the objective value and at least one additional quantitative or structur
 
 **Answer:**
 
-\begin{todo}Nine-setting table: inertia plus the extra diagnostic.\end{todo}
+> Looking at all nine $(\tau, k)$ cases in @tbl-cluster-study and @fig-objective-per-voxel, we see that the inertia $J$ decreases with $k$ for all thresholds (e.g. $53778.8$ to $35760.9$ to $27500.6$ for $\tau = 0.43$). When divided by the number of voxels in @fig-objective-per-voxel, there is no clear elbow at $k = 4$, and thus the best $k$ for just minimizing $J$ is always $k = 5$.
+>
+> In order to check if any of the partitions gives the four helices, `src/cluster_study.py` uses the four components at $\tau = 0.49$ as the cores of the helices and defines a cluster to hold a core if it has at least $10\%$ of the voxels of the core. From this overlap matrix, the script then computes the number of merged clusters (clusters which hold two or more cores) and split cores (cores which are held by two or more clusters). It also counts disconnected clusters (clusters whose voxels form more than one 26-connected piece). For all nine cases there is no K-means solution which gives a nice four-helix partition: all cases have 2 merged clusters, 2 or 3 split cores, and 1 to 3 disconnected clusters.
+>
+> Also, the relative variation in inertia over the 20 runs is highest for $k = 4$ for all three thresholds ($32.7\%$ for $\tau = 0.43$, $42.2\%$ for $\tau = 0.46$, and $28.9\%$ for $\tau = 0.49$). This means that the result for $k = 4$ depends the most on the start configuration and explains the choice of keeping the best run out of 20 runs for each case.
+>
+> | $\tau$ | $k$ | $J$ | Spread | Merged | Split | Disconn. | Cluster sizes |
+> |:---:|:--:|-------:|------:|:-----:|:----:|:-----:|:---------------------------|
+> | 0.43 | 3 | 53778.8 | 5.5% | 2 | 3 | 1 | 618, 467, 286 |
+> | 0.43 | 4 | 35760.9 | 32.7% | 2 | 3 | 1 | 459, 408, 266, 238 |
+> | 0.43 | 5 | 27500.6 | 7.9% | 2 | 3 | 1 | 405, 320, 233, 209, 204 |
+> | 0.46 | 3 | 35000.8 | 12.3% | 2 | 2 | 2 | 415, 311, 191 |
+> | 0.46 | 4 | 22311.6 | 42.2% | 2 | 3 | 3 | 295, 281, 181, 160 |
+> | 0.46 | 5 | 16859.2 | 16.9% | 2 | 3 | 3 | 279, 195, 156, 144, 143 |
+> | 0.49 | 3 | 17810.2 | 26.3% | 2 | 2 | 2 | 229, 187, 110 |
+> | 0.49 | 4 | 11560.3 | 28.9% | 2 | 3 | 2 | 169, 155, 110, 92 |
+> | 0.49 | 5 | 8187.9 | 17.6% | 2 | 3 | 2 | 145, 109, 93, 92, 87 |
+>
+> : Best of 20 restarts for each $\tau$ and $k$ ($n$ = 1371, 917, and 526 voxels). Spread is $(J_{\max} - J_{\min}) / J_{\min}$ over the restarts. Merged counts clusters holding two or more cores, split counts cores held by two or more clusters, and disconnected counts clusters made of more than one 26-connected piece. At $\tau = 0.43$ and $0.46$, the cluster holding the 1-voxel speck counts as disconnected; at $\tau = 0.43$ with $k = 4$ and $k = 5$, the speck is the only disconnection. {#tbl-cluster-study}
+>
+> ::: {#fig-objective-per-voxel}
+> ```{=latex}
+> \centering
+> \begin{tikzpicture}[x=2.2cm, y=0.18cm]
+> \foreach \v in {15,20,...,40} {
+>   \draw[gray!25, very thin] (3,\v) -- (5,\v);
+>   \node[left=3pt, font=\footnotesize] at (3,\v) {$\v$};
+> }
+> \foreach \k in {3,4,5} {
+>   \draw[gray!25, very thin] (\k,12) -- (\k,41);
+>   \node[below=3pt, font=\footnotesize] at (\k,12) {$\k$};
+> }
+> \draw (3,12) rectangle (5,41);
+> \node[below=18pt] at (4,12) {$k$};
+> \node[rotate=90, above=24pt] at (3,26.5) {$J / n$ (\AA$^2$)};
+> \draw[very thick, blue!70!black] plot[mark=*] coordinates {(3,39.23) (4,26.08) (5,20.06)};
+> \draw[very thick, orange!90!black, dashed] plot[mark=square*] coordinates {(3,38.17) (4,24.33) (5,18.39)};
+> \draw[very thick, green!50!black, dotted] plot[mark=triangle*] coordinates {(3,33.86) (4,21.98) (5,15.57)};
+> \begin{scope}[shift={(5.15,40)}, font=\footnotesize]
+> \draw[very thick, blue!70!black] plot[mark=*] coordinates {(0,0) (0.25,0)};
+> \node[right] at (0.3,0) {$\tau = 0.43$};
+> \draw[very thick, orange!90!black, dashed] plot[mark=square*] coordinates {(0,-3) (0.25,-3)};
+> \node[right] at (0.3,-3) {$\tau = 0.46$};
+> \draw[very thick, green!50!black, dotted] plot[mark=triangle*] coordinates {(0,-6) (0.25,-6)};
+> \node[right] at (0.3,-6) {$\tau = 0.49$};
+> \end{scope}
+> \end{tikzpicture}
+> ```
+>
+> *Objective per retained voxel, $J / n$, against $k$ for each threshold. The values are $J$ from @tbl-cluster-study divided by the voxel count.*
+> :::
 
 #### 3.2 Failure Modes of Plain K-means
 
@@ -229,7 +319,9 @@ Explain where plain K-means merges a helix, splits a helix, or assigns a disconn
 
 **Answer:**
 
-\begin{todo}Merges, splits, and disconnected assignments, with figures.\end{todo}
+> Looking at the results of the nine plots in @fig-task-3-grid and the number of errors in @tbl-cluster-study gives an insight into the problems of simple K-means clustering for these long rods. For $k = 4$, the long horizontal helix (the 179-voxel core) is bisected in all cases. Since this rod is too long for a single compact cluster, two centroids are assigned to it. These parts are then combined with other objects; e.g. for the case $\tau = 0.49, k = 4$, a cluster consists of both the junction where three helices meet and the isolated part in the lower right corner. This is also an example of how disconnected clusters arise, since this cluster connects non-connected regions. In the case $\tau = 0.46, k = 4$, three out of four clusters are disconnected (one of them only because it holds the 1-voxel speck). The reason for this is simply that K-means clustering uses Euclidean distances from each centroid, so there is nothing wrong with having holes in the data. Changing $k$ does not help here either, as for $k = 3$ there are still 2 or 3 split cores in all cases, and for $k = 5$ there are always 2 merged clusters.
+
+> ![*Best clustering for every $\tau$ (rows) and $k$ (columns) from the same view, with $J$ in each title. Colors are assigned per panel and do not correspond across panels.*](figures/task-3-grid.png){#fig-task-3-grid width=6.5in}
 
 #### 3.3 Post-processing Strategy
 
@@ -237,7 +329,14 @@ Design and implement a post-processing strategy for a four-helix result.
 
 **Answer:**
 
-\begin{todo}Describe the strategy in \texttt{src/postprocess.py}.\end{todo}
+> The process to obtain four helical clusters for a given threshold $\tau$ is done by `src/postprocess.py` in the following way:
+>
+> 1. **Extracting the cores:** The 26-connected components of the dense region $D \ge 0.49$ are found, and those with at least 10 voxels are kept. This guards against small noise pieces (there are none at $\tau = 0.49$) and results in four cores of sizes 180, 179, 146, and 21 voxels (in decreasing order).
+> 2. **Growing the clusters:** A simultaneous breadth-first search (BFS) starting from all the core voxels is performed on the 26-connected neighbors which have $D \ge \tau$. The voxels are marked with the ID of the core which reaches them first (i.e. closest in terms of connectivity, not Euclidean distance).
+> 3. **Assigning the remaining voxels:** The voxels which are part of a component without a core are not covered by the BFS. Only one such component exists at $\tau = 0.43$ and at $\tau = 0.46$, a single-voxel speck. These voxels are assigned according to the plain $k = 4$ K-means clustering, but with the K-means cluster IDs relabeled to give maximum overlap with the BFS-labeled voxels (using `scipy.optimize.linear_sum_assignment`).
+> 4. **Relabeling for plotting:** In order to calculate the fraction of reassigned voxels and plot @fig-task-3-plain-vs-final, the plain $k = 4$ cluster IDs are relabeled to match the final clusters using the same overlap method.
+>
+> So the BFS assigns a label to every voxel except the speck, and the post-processing substitutes the K-means labels instead of refining them locally. This is necessary because about $38\%$ of the voxels change group (@tbl-postprocess). The simple $k = 4$ solution is also shown for comparison in @fig-task-3-plain-vs-final.
 
 #### 3.4 Consistency with the Voxel Geometry
 
@@ -245,7 +344,7 @@ Justify why the strategy is consistent with the voxel geometry.
 
 **Answer:**
 
-\begin{todo}Justify the strategy.\end{todo}
+> The method of growing regions from high-density areas is better suited to the geometry of the voxels than the Euclidean centroid method. The breadth-first search only grows on the voxels that are kept, so the regions will follow the shape of one rod and not jump over gaps like the $\tau = 0.49, k = 4$ cluster in @fig-task-3-grid. The four initial regions are obtained from the density map and not from a chosen number of clusters $k$. As can be seen from @tbl-thresholds, $\tau = 0.49$ is the first threshold at which there are four distinct parts in the volume. The number of pieces per group in @tbl-postprocess shows that the regions remain coherent. For $\tau = 0.49$, all groups are one connected component, and for $\tau = 0.43$ and $\tau = 0.46$, the only additional piece is the 1-voxel speck, which is dealt with by the fallback rule. The choice of 26-connectivity is appropriate for the $1\,\text{\AA}$ isotropic grid, as it includes neighbors across faces, edges, and corners, which are all within $\sqrt{3}\,\text{\AA}$ distance and can belong to the same helix.
 
 #### 3.5 Plain $k = 4$ Against the Final Four Groups
 
@@ -253,7 +352,17 @@ Show plain $k = 4$ K-means and the final four-group result from the same view.
 
 **Answer:**
 
-\begin{todo}Side-by-side figure from the same view.\end{todo}
+> The difference between the simple $k = 4$ partition (top row) and the final partition (bottom row) in @fig-task-3-plain-vs-final is about $38\%$ of voxels for all thresholds ($37.6\%$ for $\tau = 0.43$, $37.8\%$ for $\tau = 0.46$, and $38.4\%$ for $\tau = 0.49$, @tbl-postprocess). This is mainly due to the correction of the too large red cluster (cluster 4 in plain K-means), which contains the small rod in the lower right corner together with the right part of the horizontal rod and the middle of the structure. The rest comes from the correction of the top part of helix 3 (green), which was assigned to cluster 2 (orange) in plain K-means. For $\tau = 0.49$, the final result is identical to the four cores (180, 179, 146, and 21 voxels), without any cut in the middle of the rod and without the isolated cluster. When decreasing $\tau$ from $0.49$ to $0.46$ and $0.43$, helix 4 increases from 21 to 61 and 123 voxels, respectively, due to the BFS growing on the small density connection towards helix 3. The only problem is at $\tau = 0.43$, where helix 1 (409 voxels) takes a piece of density just under the connection of the upper helices. This is due to the fact that in unweighted BFS the first reaching front in the queue gets the voxel, and therefore voxels close to a junction of multiple helices may get attached to another rod if the threshold is decreased and the connections between the helices become thicker.
+
+> | $\tau$ | Plain $k = 4$ sizes | Final sizes | Changed | Final $J$ | Fallback | Pieces per group |
+> |:--:|:----------------------|:----------------------|------:|-------:|:-----:|:---------:|
+> | 0.43 | 266, 408, 238, 459 | 409, 464, 375, 123 | 37.6% | 51155.0 | 1 | 2, 1, 1, 1 |
+> | 0.46 | 181, 281, 160, 295 | 288, 313, 255, 61 | 37.8% | 31710.3 | 1 | 1, 2, 1, 1 |
+> | 0.49 | 110, 155, 92, 169 | 180, 179, 146, 21 | 38.4% | 15204.1 | 0 | 1, 1, 1, 1 |
+>
+> : Plain $k = 4$ against the post-processed groups, listed in matched group order. Changed is the share of voxels whose group differs, final $J$ is the K-means objective of the final groups about their own means, and fallback counts voxels no core reached. {#tbl-postprocess}
+>
+> ![*Plain $k = 4$ K-means (top) and the post-processed four groups (bottom) at each $\tau$, from the same view and axis limits. Plain clusters are renamed to their best-matching group, so colors correspond within each column.*](figures/task-3-plain-vs-final.png){#fig-task-3-plain-vs-final width=6.5in}
 
 ### 4. Report Quality and Discussion (10 points)
 
@@ -263,12 +372,12 @@ The report needs methods, experiment settings, tables, labeled figures, interpre
 
 **Answer:**
 
-\begin{todo}Discussion of the objective versus the four helices.\end{todo}
+> A small K-means objective $J$ does not mean that the four helices have been found. The objective $J$ will be smaller for a larger $k$ or a larger threshold $\tau$ removing voxels. So the minimum in @tbl-cluster-study is for $\tau = 0.49$ and $k = 5$ ($J = 8187.9$), i.e. a five-group clustering. In general, K-means tends to form spherical clusters around the centers. Since a helix is a long object, cutting it in two will make some points nearer to different centers and hence reduce $J$. To illustrate this point, one can look at the K-means objective function values for the four helices after post-processing: they give much higher values compared to the simple $k = 4$ case for all thresholds, from $35760.9$ to $51155.0$ at $\tau = 0.43$ ($+43.0\%$), from $22311.6$ to $31710.3$ at $\tau = 0.46$ ($+42.1\%$), and from $11560.3$ to $15204.1$ at $\tau = 0.49$ ($+31.5\%$). Note that even the best (lowest inertia) solution among 20 runs for $k = 4, \tau = 0.43$ has 2 merged clusters and 3 split cores. This shows that the K-means objective function is just a measure of compactness and does not take into account merging, splitting, or connectivity issues.
 
 #### Limitations
 
-\begin{todo}Limitations.\end{todo}
+> There are some caveats on the data and the post-processing procedure. The parameters used for the post-processing (core threshold $\tau = 0.49$ and minimum core size of 10 voxels) are specific to this density map, and if they were applied to another protein map, one might get three or five cores instead of four. There is no information about real helices in the data, so the "changed" value in @tbl-postprocess refers only to the difference from simple K-means clustering and not to the correctness of the result. Due to the arbitrary choice when using unweighted breadth-first search, there may be an ambiguity in the assignment of voxels near intersections of multiple helices (that is why helix 1 takes some density under the upper intersection at $\tau = 0.43$). Helix 4 starts with a significantly smaller core (21 voxels compared to the others' 180, 179, and 146 voxels) and thus is the most sensitive to changes in threshold.
 
 #### Conclusion
 
-\begin{todo}Conclusion.\end{todo}
+> In none of the nine $(\tau, k)$ cases does the simple K-means algorithm find the four helices. The best solutions according to the inertia always either split long rods or join two rods. If we increase the threshold to $\tau = 0.49$, then we can see from @fig-task-2-pieces that there are four connected components of the density, which could be used as initial points. Using the 26-connected graph on voxels, one can get four connected sets for each threshold value (apart from a single-voxel speck) by starting from these four connected components, although this will have a worse K-means cost function ($J$).
