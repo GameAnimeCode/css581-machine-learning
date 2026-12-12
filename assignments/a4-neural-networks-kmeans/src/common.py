@@ -1,15 +1,20 @@
 """
 Shared paths, settings, and data loading for Assignment 4.
 
+AI: this whole file (paths, data loading, and small shared utilities) was
+written by AI.
+
 Every path resolves against the assignment folder, so the scripts run the same
 from the repository root or from inside the assignment folder, and the data file
 is referred to by a relative path, never a machine-specific one.
 """
 
+import csv
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage
 
 ASSIGNMENT_DIR = Path(__file__).resolve().parent.parent
 DATA_FILE = ASSIGNMENT_DIR / "data" / "1oaiA00_density.npz"
@@ -17,7 +22,7 @@ DATA_FILE = ASSIGNMENT_DIR / "data" / "1oaiA00_density.npz"
 THRESHOLDS = (0.43, 0.46, 0.49)  # required tau values (Task 2 and Task 3)
 K_VALUES = (3, 4, 5)  # required cluster counts (Task 3)
 SEED = 581  # base seed; restart r uses SEED + r
-N_RESTARTS = 10  # K-means initializations per setting, best inertia kept
+N_RESTARTS = 20  # K-means initializations per setting, best inertia kept
 
 
 @dataclass(frozen=True)
@@ -41,6 +46,16 @@ def results_dir() -> Path:
     folder = ASSIGNMENT_DIR / "results"
     folder.mkdir(exist_ok=True)
     return folder
+
+
+def write_csv(name: str, header: list[str], rows: list[list]) -> Path:
+    """Write one result table to results/<name>."""
+    path = results_dir() / name
+    with open(path, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(header)
+        writer.writerows(rows)
+    return path
 
 
 def load_density() -> DensityMap:
@@ -71,3 +86,20 @@ def threshold_points(
     points = dmap.origin_xyz + dmap.voxel_size_xyz * indices[:, ::-1]
     values = dmap.density[tuple(indices.T)]
     return points, values, indices
+
+
+# Voxels that share a face, edge, or corner count as touching (26-connectivity).
+NEIGHBORHOOD = np.ones((3, 3, 3), dtype=bool)
+
+
+def label_components(mask: np.ndarray) -> tuple[np.ndarray, int]:
+    """Connected pieces of a boolean volume: (labels 1..n with 0 = background, n)."""
+    labels, n = ndimage.label(mask, structure=NEIGHBORHOOD)  # type: ignore[misc]
+    return labels, int(n)
+
+
+def count_pieces(shape: tuple, indices: np.ndarray) -> int:
+    """Number of connected pieces formed by the voxels at indices (iz, iy, ix)."""
+    mask = np.zeros(shape, dtype=bool)
+    mask[tuple(indices.T)] = True
+    return label_components(mask)[1]
