@@ -75,7 +75,35 @@ Plot the decision boundary of $X_3$ in the $X_1$–$X_2$ plane.
 
 **Answer:**
 
-> The boundary is the line $X_1 + X_2 = 1.5$, which crosses both axes at 1.5 and runs through the whole plane. $X_3 = 1$ on or above the line and $X_3 = 0$ below it (@fig-problem-1-b).
+> The boundary is the line $X_1 + X_2 = 1.5$ in @fig-x3-boundary, which crosses both axes at 1.5 and runs through the whole plane. $X_3 = 1$ on or above the line and $X_3 = 0$ below it. @fig-problem-1-b shows the work by hand.
+>
+> ::: {#fig-x3-boundary}
+> ```{=latex}
+> \centering
+> \begin{tikzpicture}[scale=1.6]
+> \begin{scope}
+> \clip (-1,-1) rectangle (3,3);
+> \fill[blue!12] (-1,2.5) -- (3,-1.5) -- (3,3) -- (-1,3) -- cycle;
+> \draw[very thick, blue!70!black] (-1,2.5) -- (3,-1.5);
+> \end{scope}
+> \node[left] at (-1,2.5) {$X_1 + X_2 = 1.5$};
+> \node at (2.2,2.2) {$X_3 = 1$};
+> \node at (-0.5,-0.5) {$X_3 = 0$};
+> \draw[gray!25, very thin] (-1,-1) grid (3,3);
+> \draw[->] (-1,0) -- (3.3,0) node[right] {$X_1$};
+> \draw[->] (0,-1) -- (0,3.3) node[above] {$X_2$};
+> \foreach \t in {-1,1,2,3} {
+>   \node[below=3pt, font=\footnotesize, inner sep=1pt] at (\t,0) {$\t$};
+>   \node[left=3pt, font=\footnotesize, inner sep=1pt] at (0,\t) {$\t$};
+> }
+> \draw[dashed] (0,0) rectangle (1,1);
+> \foreach \p in {(0,0),(0,1),(1,0)} \draw[thick, fill=white] \p circle (2.5pt);
+> \fill (1,1) circle (2.5pt);
+> \end{tikzpicture}
+> ```
+>
+> *Decision boundary of $X_3$. The shaded half-plane $X_1 + X_2 \ge 1.5$ gives $X_3 = 1$. The dashed square is the unit square; filled inputs have $X_3 = 1$.*
+> :::
 >
 > ```{=latex}
 > \clearpage
@@ -89,7 +117,7 @@ Plot the decision boundary of $X_4$ in the $X_1$–$X_2$ plane and explain how y
 
 **Answer:**
 
-> $X_3$ is either 0 or 1, so the net input of $X_4$ has two pieces. Where $X_1 + X_2 < 1.5$, $X_3 = 0$ and $X_4$ switches at $X_1 + X_2 = 0.5$. Where $X_1 + X_2 \ge 1.5$, $X_3 = 1$ and $X_4$ switches at $X_1 + X_2 = 2.5$. $X_4$ also changes on the line $X_1 + X_2 = 1.5$, where $X_3$ turns on. The three parallel lines split the plane into the four strips of @tbl-x4-strips, drawn in @fig-problem-1-c.
+> $X_3$ is either 0 or 1, so the net input of $X_4$ has two pieces. Where $X_1 + X_2 < 1.5$, $X_3 = 0$ and $X_4$ switches at $X_1 + X_2 = 0.5$. Where $X_1 + X_2 \ge 1.5$, $X_3 = 1$ and $X_4$ switches at $X_1 + X_2 = 2.5$. $X_4$ also changes on the line $X_1 + X_2 = 1.5$, where $X_3$ turns on. The three parallel lines split the plane into the four strips of @tbl-x4-strips, plotted in @fig-x4-boundary. @fig-problem-1-c shows the work by hand.
 >
 > | Strip | Region | $X_3$ | $X_4$ |
 > |:-:|:--|:-:|:-:|
@@ -99,6 +127,39 @@ Plot the decision boundary of $X_4$ in the $X_1$–$X_2$ plane and explain how y
 > | 4 | $X_1 + X_2 \ge 2.5$ | 1 | 1 |
 >
 > : Output of $X_4$ in each strip of the $X_1$–$X_2$ plane. {#tbl-x4-strips}
+>
+> ::: {#fig-x4-boundary}
+> ```{=latex}
+> \centering
+> \begin{tikzpicture}[scale=1.6]
+> \begin{scope}
+> \clip (-1,-1) rectangle (3,3);
+> \fill[blue!12] (-1,1.5) -- (3,-2.5) -- (3,-1.5) -- (-1,2.5) -- cycle;
+> \fill[blue!12] (-1,3.5) -- (3,-0.5) -- (3,3) -- (-1,3) -- cycle;
+> \foreach \c in {0.5,1.5,2.5} \draw[very thick, blue!70!black] (-1,\c+1) -- (3,\c-3);
+> \end{scope}
+> \node[left] at (-1,1.5) {$X_1 + X_2 = 0.5$};
+> \node[left] at (-1,2.5) {$X_1 + X_2 = 1.5$};
+> \node[right] at (3,-0.5) {$X_1 + X_2 = 2.5$};
+> \node at (-0.5,-0.5) {$X_4 = 0$};
+> \node[rotate=-45] at (-0.5,1.5) {$X_4 = 1$};
+> \node[rotate=-45] at (0.5,1.5) {$X_4 = 0$};
+> \node at (2.2,2.2) {$X_4 = 1$};
+> \draw[gray!25, very thin] (-1,-1) grid (3,3);
+> \draw[->] (-1,0) -- (3.3,0) node[right] {$X_1$};
+> \draw[->] (0,-1) -- (0,3.3) node[above] {$X_2$};
+> \foreach \t in {-1,1,2,3} {
+>   \node[below=3pt, font=\footnotesize, inner sep=1pt] at (\t,0) {$\t$};
+>   \node[left=3pt, font=\footnotesize, inner sep=1pt] at (0,\t) {$\t$};
+> }
+> \draw[dashed] (0,0) rectangle (1,1);
+> \foreach \p in {(0,0),(1,1)} \draw[thick, fill=white] \p circle (2.5pt);
+> \foreach \p in {(0,1),(1,0)} \fill \p circle (2.5pt);
+> \end{tikzpicture}
+> ```
+>
+> *Decision boundary of $X_4$. The lines $X_1 + X_2 = 0.5$, $1.5$, and $2.5$ bound the four strips of @tbl-x4-strips; shaded strips give $X_4 = 1$. The dashed square is the unit square; filled inputs have $X_4 = 1$.*
+> :::
 >
 > ```{=latex}
 > \clearpage
