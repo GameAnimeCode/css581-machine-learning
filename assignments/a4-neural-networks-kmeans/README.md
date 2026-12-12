@@ -18,11 +18,10 @@ From this folder:
 python src/main.py
 ```
 
-This runs Problem 1 and then every Problem 2 task in order. Figures are written to `figures/` and result tables to `results/`. Each task also runs on its own, for example `python src/kmeans.py`.
+This runs every Problem 2 task in order. Problem 1 is worked by hand in the report and has no code. Figures are written to `figures/` and result tables to `results/`. Each task also runs on its own, for example `python src/kmeans.py`.
 
 | File | Contents |
 | --- | --- |
-| `src/xor_network.py` | Problem 1 truth table and decision-boundary plots |
 | `src/kmeans.py` | K-means written with NumPy (Task 1) |
 | `src/thresholds.py` | Threshold experiment (Task 2) |
 | `src/cluster_study.py` | Cluster-count study over the nine settings (Task 3) |
