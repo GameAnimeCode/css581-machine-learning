@@ -4,11 +4,14 @@ The report is `writeup.pdf`. The Python source reproduces every figure and table
 
 ## Setup
 
+From the repository root:
+
 ```bash
-python3 -m venv .venv
+scripts/setup-python.sh
 source .venv/bin/activate
-python -m pip install -r requirements.txt
 ```
+
+This installs the course-wide `requirements.txt` (NumPy, SciPy, and Matplotlib are the ones used here).
 
 ## Run
 
