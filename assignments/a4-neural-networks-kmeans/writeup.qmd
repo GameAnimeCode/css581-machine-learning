@@ -36,7 +36,7 @@ format:
 
 The network in @fig-network has a single hidden neuron $X_3$ and direct connections from the inputs to the output $X_4$. The number above each neuron is its threshold, which is subtracted from the net input, so the hidden neuron computes $X_3 = \operatorname{step}(X_1 + X_2 - 1.5)$.
 
-![*Threshold network with one hidden neuron and direct input-to-output connections.*](figures/problem-1-network.png){#fig-network width=80%}
+![*Threshold network with one hidden neuron and direct input-to-output connections.*](figures/problem-1-network.png){#fig-network width=70%}
 
 For parts (b) and (c), the decision boundary should not be limited to the unit square; show its behavior in the surrounding $X_1$–$X_2$ plane as well.
 
@@ -46,7 +46,28 @@ Construct a truth table for all variables $X_1$, $X_2$, $X_3$, and $X_4$. Show t
 
 **Answer:**
 
-\begin{todo}Truth table from \texttt{src/xor\_network.py}, and the check that $X_4 = X_1 \oplus X_2$.\end{todo}
+> $X_4$ equals $X_1 \oplus X_2$ on all four inputs in @tbl-truth, so the network solves XOR. @fig-problem-1-setup defines XOR and the step function, and @fig-problem-1-a works out the net input of each neuron.
+>
+> | $X_1$ | $X_2$ | $X_3$ | $X_4$ | $X_1 \oplus X_2$ |
+> |:-:|:-:|:-:|:-:|:-:|
+> | 0 | 0 | 0 | 0 | 0 |
+> | 0 | 1 | 0 | 1 | 1 |
+> | 1 | 0 | 0 | 1 | 1 |
+> | 1 | 1 | 1 | 0 | 0 |
+>
+> : Truth table of the network. {#tbl-truth}
+>
+> ```{=latex}
+> \clearpage
+> ```
+>
+> ![*Problem 1 handwritten setup: the network, the XOR truth table, and the step function.*](figures/problem-1-setup.png){#fig-problem-1-setup width=6.25in}
+>
+> ```{=latex}
+> \clearpage
+> ```
+>
+> ![*Problem 1(a) handwritten truth table and net inputs.*](figures/problem-1-a.png){#fig-problem-1-a width=6.25in}
 
 ### (b) Decision Boundary of $X_3$
 
@@ -54,7 +75,13 @@ Plot the decision boundary of $X_3$ in the $X_1$–$X_2$ plane.
 
 **Answer:**
 
-\begin{todo}Boundary plot from \texttt{src/xor\_network.py}.\end{todo}
+> The boundary is the line $X_1 + X_2 = 1.5$, which crosses both axes at 1.5 and runs through the whole plane. $X_3 = 1$ on or above the line and $X_3 = 0$ below it (@fig-problem-1-b).
+>
+> ```{=latex}
+> \clearpage
+> ```
+>
+> ![*Problem 1(b) handwritten decision boundary of $X_3$.*](figures/problem-1-b.png){#fig-problem-1-b width=6.25in}
 
 ### (c) Decision Boundary of $X_4$
 
@@ -62,7 +89,22 @@ Plot the decision boundary of $X_4$ in the $X_1$–$X_2$ plane and explain how y
 
 **Answer:**
 
-\begin{todo}Boundary plot from \texttt{src/xor\_network.py} and the derivation.\end{todo}
+> $X_3$ is either 0 or 1, so the net input of $X_4$ has two pieces. Where $X_1 + X_2 < 1.5$, $X_3 = 0$ and $X_4$ switches at $X_1 + X_2 = 0.5$. Where $X_1 + X_2 \ge 1.5$, $X_3 = 1$ and $X_4$ switches at $X_1 + X_2 = 2.5$. $X_4$ also changes on the line $X_1 + X_2 = 1.5$, where $X_3$ turns on. The three parallel lines split the plane into the four strips of @tbl-x4-strips, drawn in @fig-problem-1-c.
+>
+> | Strip | Region | $X_3$ | $X_4$ |
+> |:-:|:--|:-:|:-:|
+> | 1 | $X_1 + X_2 < 0.5$ | 0 | 0 |
+> | 2 | $0.5 \le X_1 + X_2 < 1.5$ | 0 | 1 |
+> | 3 | $1.5 \le X_1 + X_2 < 2.5$ | 1 | 0 |
+> | 4 | $X_1 + X_2 \ge 2.5$ | 1 | 1 |
+>
+> : Output of $X_4$ in each strip of the $X_1$–$X_2$ plane. {#tbl-x4-strips}
+>
+> ```{=latex}
+> \clearpage
+> ```
+>
+> ![*Problem 1(c) handwritten decision boundary of $X_4$ and its derivation.*](figures/problem-1-c.png){#fig-problem-1-c width=6.25in}
 
 ### (d) Justification
 
@@ -70,7 +112,13 @@ Justify your answers to parts (a) to (c).
 
 **Answer:**
 
-\begin{todo}Justify parts (a) to (c).\end{todo}
+> Without the hidden neuron, $X_4 = \operatorname{step}(X_1 + X_2 - 0.5)$ is an OR gate, which is wrong only at $(1, 1)$. $X_3$ is an AND gate that fires only at $(1, 1)$, and its weight of $-2$ pulls $X_4$ back to 0 there. The $X_3$ boundary is a single line, so it splits the plane into two half-planes. The $X_4$ boundary has two pieces because $X_3$ is a binary switch, which is why $X_4$ returns to 1 beyond the unit square. @fig-problem-1-d gives the full justification.
+>
+> ```{=latex}
+> \clearpage
+> ```
+>
+> ![*Problem 1(d) handwritten justification of parts (a) to (c).*](figures/problem-1-d.png){#fig-problem-1-d width=6.25in}
 
 ## Problem 2: K-means Clustering of 3D Density Voxels (35 points)
 
